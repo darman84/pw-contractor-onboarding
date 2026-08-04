@@ -1,0 +1,30 @@
+# Salesforce CLI / SFDX
+.sf/
+.sfdx/
+.localdevserver/
+
+# Metadata files
+*.dup
+
+# LWC Local Development
+.localdevserver/
+
+# OS files
+.DS_Store
+*.swp
+*~
+Thumbs.db
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
