@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Code Formatting (Prettier)
+        run: npm run prettier:verify
+
+      - name: LWC Tests
+        run: npm run test:unit
+
+      - name: Install Salesforce CLI
+        run: npm install -g @salesforce/cli
+
+      - name: Apex Tests (Dry Run Validation)
+        # Note: You would normally authenticate to a scratch org or sandbox here
+        # Example: sf org login jwt -f server.key -i ${{ secrets.CLIENT_ID }} -u ${{ secrets.SF_USERNAME }} -a CI_ORG
+        # Then run: sf project deploy start --test-level RunLocalTests -o CI_ORG --dry-run
+        run: echo "Apex testing would run here after org authentication"
