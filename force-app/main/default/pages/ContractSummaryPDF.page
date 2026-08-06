@@ -1,0 +1,34 @@
+<apex:page
+  standardController="Contractor__c"
+  extensions="ContractSummaryController"
+  renderAs="pdf"
+  applyBodyTag="false"
+>
+  <head>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+      }
+      h1 {
+        color: #003366;
+      }
+      .content {
+        margin: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Contract Summary</h1>
+    <div class="content">
+      <p><strong>Contractor ID:</strong> {!contractor.Name}</p>
+      <p><strong>Vendor ID:</strong> {!contractor.EAM_Vendor_ID__c}</p>
+      <p><strong>Status:</strong> {!contractor.Status__c}</p>
+      <p>
+        <strong>Insurance Expiration:</strong>
+        <apex:outputText value="{0,date,MM/dd/yyyy}">
+          <apex:param value="{!contractor.Insurance_Expiration__c}" />
+        </apex:outputText>
+      </p>
+    </div>
+  </body>
+</apex:page>

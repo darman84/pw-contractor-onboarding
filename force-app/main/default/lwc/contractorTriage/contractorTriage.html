@@ -1,0 +1,19 @@
+<template>
+  <lightning-card title="Triage Actions" icon-name="standard:task">
+    <div class="slds-p-around_medium">
+      <p>Review the contractor details below and take action.</p>
+      <lightning-button-group class="slds-m-top_medium">
+        <lightning-button
+          label="Approve"
+          variant="success"
+          onclick={handleApprove}
+        ></lightning-button>
+        <lightning-button
+          label="Reject"
+          variant="destructive"
+          onclick={handleReject}
+        ></lightning-button>
+      </lightning-button-group>
+    </div>
+  </lightning-card>
+</template>

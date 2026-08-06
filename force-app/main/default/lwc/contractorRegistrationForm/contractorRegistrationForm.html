@@ -1,0 +1,25 @@
+<template>
+  <lightning-card title="Contractor Registration" icon-name="custom:custom15">
+    <div class="slds-p-around_medium">
+      <lightning-input
+        label="EAM Vendor ID"
+        value={vendorId}
+        onchange={handleVendorChange}
+        required
+      ></lightning-input>
+      <lightning-input
+        type="date"
+        label="Insurance Expiration Date"
+        value={insuranceDate}
+        onchange={handleDateChange}
+        required
+      ></lightning-input>
+      <lightning-button
+        label="Submit Application"
+        variant="brand"
+        onclick={handleSubmit}
+        class="slds-m-top_medium"
+      ></lightning-button>
+    </div>
+  </lightning-card>
+</template>
