@@ -1,0 +1,4 @@
+# Mapping values
+legacy_vendor_id=EAM_Vendor_ID__c
+expiration_date=Insurance_Expiration__c
+status=Status__c
