@@ -1,5 +1,4 @@
-<apex:page
-  standardController="Contractor__c"
+<apex:page standardController="Contractor__c"
   extensions="ContractSummaryController"
   renderAs="pdf"
   applyBodyTag="false"

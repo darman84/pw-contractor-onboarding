@@ -62,3 +62,11 @@ $RECYCLE.BIN/
 **/__pycache__/
 **/.venv/
 **/venv/
+
+# Salesforce Org-Specific Auto-Generated Metadata
+force-app/main/default/profiles/
+force-app/main/default/profilePasswordPolicies/
+force-app/main/default/profileSessionSettings/
+
+# Test Data Exports
+data/import.csv
