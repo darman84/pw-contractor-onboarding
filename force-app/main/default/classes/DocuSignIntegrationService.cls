@@ -1,4 +1,5 @@
 public with sharing class DocuSignIntegrationService {
+  @future(callout=true)
   public static void generateAndSendEnvelope(Id contractorId) {
     try {
       HttpRequest req = new HttpRequest();
