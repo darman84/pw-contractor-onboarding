@@ -67,6 +67,7 @@ $RECYCLE.BIN/
 force-app/main/default/profiles/
 force-app/main/default/profilePasswordPolicies/
 force-app/main/default/profileSessionSettings/
+force-app/main/default/transactionSecurityPolicies/
 
 # Test Data Exports
 data/import.csv
