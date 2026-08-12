@@ -17,12 +17,14 @@ public with sharing class ContractorTriggerHandler extends TriggerHandler {
         newRecord.Status__c == 'Approved' &&
         oldRecord.Status__c != 'Approved'
       ) {
-        DocuSignIntegrationService.generateAndSendEnvelope(newRecord.Id);
         approvedContractorIds.add(newRecord.Id);
       }
     }
 
     if (!approvedContractorIds.isEmpty()) {
+      DocuSignIntegrationService.generateAndSendEnvelopes(
+        approvedContractorIds
+      );
       System.enqueueJob(new EAMVendorSync(approvedContractorIds));
     }
   }
