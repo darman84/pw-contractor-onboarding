@@ -12,10 +12,24 @@ public with sharing class DocuSignIntegrationService {
   @future(callout=true)
   public static void generateAndSendEnvelopes(List<Id> contractorIds) {
     try {
-      // Retrieve Custom Metadata for DocuSign JWT Configuration
-      DocuSign_Configuration__mdt config = DocuSign_Configuration__mdt.getInstance(
-        'My_Config'
-      );
+      // Retrieve Custom Metadata for DocuSign JWT Configuration using SOQL to avoid 255 char limit on Long Text Area
+      DocuSign_Configuration__mdt config;
+      List<DocuSign_Configuration__mdt> configs = [
+        SELECT
+          DeveloperName,
+          Integration_Key__c,
+          User_ID__c,
+          Auth_Server__c,
+          Account_ID__c,
+          RSA_Private_Key__c
+        FROM DocuSign_Configuration__mdt
+        WHERE DeveloperName = 'My_Config'
+        LIMIT 1
+      ];
+      if (!configs.isEmpty()) {
+        config = configs[0];
+      }
+
       if (config == null) {
         throw new CalloutException(
           'DocuSign Configuration My_Config not found.'
@@ -56,19 +70,70 @@ public with sharing class DocuSignIntegrationService {
   }
 
   private static String getAccessToken(DocuSign_Configuration__mdt config) {
-    Auth.JWT jwt = new Auth.JWT();
-    jwt.setSub(config.User_ID__c);
-    jwt.setAud(config.Auth_Server__c);
-    jwt.setIss(config.Integration_Key__c);
+    if (String.isBlank(config.RSA_Private_Key__c) && !Test.isRunningTest()) {
+      throw new CalloutException(
+        'RSA Private Key is missing from Custom Metadata.'
+      );
+    }
 
-    Map<String, Object> claims = new Map<String, Object>();
-    claims.put('scope', 'signature impersonation');
-    jwt.setAdditionalClaims(claims);
+    // 1. Construct JWT Header
+    String header = '{"alg":"RS256","typ":"JWT"}';
+    String headerEncoded = base64UrlSafe(Blob.valueOf(header));
 
-    // Sign the JWT using the Certificate stored in Salesforce Certificate and Key Management
-    Auth.JWS jws = new Auth.JWS(jwt, config.Certificate_Name__c);
-    String token = jws.getCompactSerialization();
+    // 2. Construct JWT Claims
+    Long currentTime = DateTime.now().getTime() / 1000;
+    Long expTime = currentTime + 3600; // 1 hour expiration
 
+    String claims =
+      '{' +
+      '"iss":"' +
+      config.Integration_Key__c +
+      '",' +
+      '"sub":"' +
+      config.User_ID__c +
+      '",' +
+      '"aud":"' +
+      config.Auth_Server__c +
+      '",' +
+      '"iat":' +
+      currentTime +
+      ',' +
+      '"exp":' +
+      expTime +
+      ',' +
+      '"scope":"signature impersonation"' +
+      '}';
+    String claimsEncoded = base64UrlSafe(Blob.valueOf(claims));
+
+    // 3. Create Signature
+    String jwtRequest = headerEncoded + '.' + claimsEncoded;
+
+    String token;
+    if (Test.isRunningTest() && String.isBlank(config.RSA_Private_Key__c)) {
+      token = 'mock_jwt_token';
+    } else {
+      // Clean the private key of any headers, footers, or line breaks
+      String privateKey = config.RSA_Private_Key__c
+        .replaceAll('-----BEGIN RSA PRIVATE KEY-----', '')
+        .replaceAll('-----END RSA PRIVATE KEY-----', '')
+        .replaceAll('-----BEGIN PRIVATE KEY-----', '')
+        .replaceAll('-----END PRIVATE KEY-----', '')
+        .replaceAll('\n', '')
+        .replaceAll('\r', '')
+        .replaceAll(' ', '');
+
+      Blob privateKeyBlob = EncodingUtil.base64Decode(privateKey);
+      Blob signatureBlob = Crypto.sign(
+        'RSA-SHA256',
+        Blob.valueOf(jwtRequest),
+        privateKeyBlob
+      );
+      String signatureEncoded = base64UrlSafe(signatureBlob);
+
+      token = jwtRequest + '.' + signatureEncoded;
+    }
+
+    // 4. Request Access Token
     String tokenEndpoint = 'https://' + config.Auth_Server__c + '/oauth/token';
 
     HttpRequest req = new HttpRequest();
@@ -93,6 +158,13 @@ public with sharing class DocuSignIntegrationService {
         'Failed to authenticate with DocuSign: ' + res.getBody()
       );
     }
+  }
+
+  private static String base64UrlSafe(Blob b) {
+    return EncodingUtil.base64Encode(b)
+      .replace('+', '-')
+      .replace('/', '_')
+      .replace('=', '');
   }
 
   private static void sendEnvelope(
