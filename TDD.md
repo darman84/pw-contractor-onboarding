@@ -13,7 +13,7 @@
 - **Organization-Wide Defaults (OWD):** `Contractor__c` set to Private to restrict visibility across different city departments.
 - **Profiles & Permission Sets:** Employs a Principle of Least Privilege (PoLP). Base object access granted via Profiles, with specialized permissions (e.g., Risk Management Approval, DocuSign API Access) granted via Permission Sets.
 - **Guest User Security:** Employs specific Guest User Sharing Rules and utilizes `without sharing` carefully in specific Apex controllers to allow public contractors to securely create `Contractor__c` records without exposing internal data.
-- **Integration Security:** Utilizes Salesforce Named Credentials to securely store MuleSoft authentication tokens. For DocuSign JWT authentication, utilizes Salesforce Certificate and Key Management combined with Custom Metadata (`DocuSign_Configuration__mdt`) to securely generate tokens, ensuring zero hardcoded credentials or private keys in Apex.
+- **Integration Security:** Utilizes Salesforce Named Credentials to securely store MuleSoft authentication tokens. For DocuSign JWT authentication, utilizes Custom Metadata (`DocuSign_Configuration__mdt`) to securely store the PKCS8 RSA Private Key and generate tokens via `Crypto.sign()`, ensuring zero hardcoded credentials in Apex.
 
 ## Data Model
 
