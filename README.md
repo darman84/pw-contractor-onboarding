@@ -35,7 +35,7 @@ sf project deploy start
 ## Manual Configuration (Post-Deployment)
 
 1. **DocuSign Integration:** Navigate to the DocuSign Configuration Custom Metadata Type, open the `My_Config` record, and populate it with your Integration Key, User ID, Account ID, and the raw PKCS8 Private Key text.
-2. **MuleSoft/OpenGov EAM Setup:** Update the `MuleSoft_EAM_Endpoint` Custom Metadata Type with your environment-specific MuleSoft proxy URL and ensure the MuleSoft client certificates are active.
+2. **MuleSoft/OpenGov EAM Setup:** Update the `MuleSoft_EAM` Named Credential with your environment-specific MuleSoft proxy URL and ensure the MuleSoft client certificates are active.
 3. **Legacy Data Migration:** Use **Salesforce Apex Data Loader** to upsert legacy vendors from the legacy PW database into the `Contractor__c` object. A sample mapping file (`/data/contractor_mapping.sdl`) is provided in this repository.
 4. **Experience Cloud Setup:** Activate the "Contractor Portal" Experience Cloud site and ensure the Site Guest User profile has the correct field-level security for intake LWC components.
 
