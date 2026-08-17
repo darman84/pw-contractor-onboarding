@@ -68,6 +68,13 @@ force-app/main/default/profiles/
 force-app/main/default/profilePasswordPolicies/
 force-app/main/default/profileSessionSettings/
 force-app/main/default/transactionSecurityPolicies/
+force-app/main/default/audience/
+force-app/main/default/digitalExperiences/
+force-app/main/default/digitalExperienceConfigs/
+force-app/main/default/navigationMenus/
+force-app/main/default/networkBranding/
+force-app/main/default/networks/
+force-app/main/default/sites/
 
 # Test Data Exports
 data/import.csv
