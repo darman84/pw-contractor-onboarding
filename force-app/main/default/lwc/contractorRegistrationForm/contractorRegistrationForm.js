@@ -3,21 +3,28 @@ import createContractor from "@salesforce/apex/ContractorRegistrationController.
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 
 export default class ContractorRegistrationForm extends LightningElement {
+  businessName = "";
+  contactName = "";
+  contactEmail = "";
+  contactPhone = "";
   vendorId = "";
   insuranceDate = null;
+  bidAmount = null;
 
-  handleVendorChange(event) {
-    this.vendorId = event.target.value;
-  }
-
-  handleDateChange(event) {
-    this.insuranceDate = event.target.value;
+  handleChange(event) {
+    const field = event.target.dataset.field;
+    this[field] = event.target.value;
   }
 
   handleSubmit() {
     createContractor({
+      businessName: this.businessName,
+      contactName: this.contactName,
+      contactEmail: this.contactEmail,
+      contactPhone: this.contactPhone,
       eamVendorId: this.vendorId,
-      insuranceExp: this.insuranceDate
+      insuranceExp: this.insuranceDate,
+      bidAmount: this.bidAmount
     })
       .then(() => {
         this.dispatchEvent(
@@ -27,8 +34,13 @@ export default class ContractorRegistrationForm extends LightningElement {
             variant: "success"
           })
         );
+        this.businessName = "";
+        this.contactName = "";
+        this.contactEmail = "";
+        this.contactPhone = "";
         this.vendorId = "";
         this.insuranceDate = null;
+        this.bidAmount = null;
       })
       .catch((error) => {
         this.dispatchEvent(

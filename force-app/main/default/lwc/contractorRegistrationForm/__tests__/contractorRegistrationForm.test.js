@@ -29,11 +29,34 @@ describe("c-contractor-registration-form", () => {
     createContractor.mockResolvedValue("001xxx");
 
     const inputs = element.shadowRoot.querySelectorAll("lightning-input");
-    inputs[0].value = "V-123";
+
+    // Business Name
+    inputs[0].value = "Test Business";
     inputs[0].dispatchEvent(new CustomEvent("change"));
 
-    inputs[1].value = "2027-01-01";
+    // Contact Name
+    inputs[1].value = "John Doe";
     inputs[1].dispatchEvent(new CustomEvent("change"));
+
+    // Contact Email
+    inputs[2].value = "john@example.com";
+    inputs[2].dispatchEvent(new CustomEvent("change"));
+
+    // Contact Phone
+    inputs[3].value = "555-1234";
+    inputs[3].dispatchEvent(new CustomEvent("change"));
+
+    // Vendor ID
+    inputs[4].value = "V-123";
+    inputs[4].dispatchEvent(new CustomEvent("change"));
+
+    // Insurance
+    inputs[5].value = "2027-01-01";
+    inputs[5].dispatchEvent(new CustomEvent("change"));
+
+    // Bid Amount
+    inputs[6].value = 50000;
+    inputs[6].dispatchEvent(new CustomEvent("change"));
 
     const button = element.shadowRoot.querySelector("lightning-button");
     button.click();
@@ -41,8 +64,13 @@ describe("c-contractor-registration-form", () => {
     await Promise.resolve();
 
     expect(createContractor).toHaveBeenCalledWith({
+      businessName: "Test Business",
+      contactName: "John Doe",
+      contactEmail: "john@example.com",
+      contactPhone: "555-1234",
       eamVendorId: "V-123",
-      insuranceExp: "2027-01-01"
+      insuranceExp: "2027-01-01",
+      bidAmount: 50000
     });
   });
 });
