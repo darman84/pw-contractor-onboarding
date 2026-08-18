@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel
+  >Risk Management Review {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Risk Management Review</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>Flow</processType>
+    
+    <variables>
+        <name>recordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>Decision</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+
+    <choices>
+        <name>Approve</name>
+        <choiceText>Approve</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Approve</stringValue>
+        </value>
+    </choices>
+    <choices>
+        <name>Reject</name>
+        <choiceText>Reject</choiceText>
+        <dataType>String</dataType>
+        <value>
+            <stringValue>Reject</stringValue>
+        </value>
+    </choices>
+
+    <screens>
+        <name>Review_Screen</name>
+        <label>Risk Management Review</label>
+        <locationX>176</locationX>
+        <locationY>158</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Assign_Decision</targetReference>
+        </connector>
+        <fields>
+            <name>DisplayText</name>
+            <fieldText
+      >&lt;p&gt;Please review the Contractor Details. Then make a decision below.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Decision_Input</name>
+            <choiceReferences>Approve</choiceReferences>
+            <choiceReferences>Reject</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Risk Management Decision</fieldText>
+            <fieldType>RadioButtons</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <assignments>
+        <name>Assign_Decision</name>
+        <label>Assign Decision</label>
+        <locationX>176</locationX>
+        <locationY>278</locationY>
+        <assignmentItems>
+            <assignToReference>Decision</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Decision_Input</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Review_Screen</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+</Flow>
