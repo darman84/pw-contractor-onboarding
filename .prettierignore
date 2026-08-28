@@ -9,3 +9,25 @@
 .vscode
 
 coverage/
+# Ignore generated/legacy metadata
+**/dashboards/**
+**/flexipages/**
+**/namedCredentials/**
+**/pages/**
+**/permissionsets/**
+**/profiles/**
+**/reportTypes/**
+**/reports/**
+**/tabs/**
+
+# Ignore Salesforce auto-generated Community files
+**/appMenus/**
+force-app/main/default/aura/forgotPassword/**
+force-app/main/default/aura/loginForm/**
+force-app/main/default/aura/selfRegister/**
+force-app/main/default/aura/setExpId/**
+force-app/main/default/aura/setStartUrl/**
+force-app/main/default/classes/LightningForgotPasswordController*
+force-app/main/default/classes/LightningLoginFormController*
+force-app/main/default/classes/LightningSelfRegisterController*
+force-app/main/default/classes/MicrobatchSelfRegController*
