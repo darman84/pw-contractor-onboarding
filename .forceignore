@@ -21,3 +21,14 @@ force-app/main/default/navigationMenus/
 force-app/main/default/networkBranding/
 force-app/main/default/networks/
 force-app/main/default/sites/
+
+# Ignore Org-Specific Auto-Generated Profiles, Policies, and Standard Reports
+force-app/main/default/profiles/
+force-app/main/default/profilePasswordPolicies/
+force-app/main/default/profileSessionSettings/
+force-app/main/default/transactionSecurityPolicies/
+force-app/main/default/appMenus/
+force-app/main/default/dashboards/
+force-app/main/default/reports/
+force-app/main/default/reportTypes/
+
