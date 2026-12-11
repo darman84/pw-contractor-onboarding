@@ -1,6 +1,8 @@
 @isTest
 private class DocuSignIntegrationServiceTest {
   private class MockHttpResponseGenerator implements HttpCalloutMock {
+    public String lastEnvelopeBody;
+
     public HTTPResponse respond(HTTPRequest req) {
       HttpResponse res = new HttpResponse();
       res.setHeader('Content-Type', 'application/json');
@@ -11,6 +13,7 @@ private class DocuSignIntegrationServiceTest {
         );
         res.setStatusCode(200);
       } else if (req.getEndpoint().contains('/envelopes')) {
+        this.lastEnvelopeBody = req.getBody();
         res.setBody('{"envelopeId": "test-env-id", "status": "sent"}');
         res.setStatusCode(201);
       } else {
@@ -42,7 +45,8 @@ private class DocuSignIntegrationServiceTest {
   @isTest
   static void testGenerateAndSendEnvelopeSuccess() {
     Contractor__c con = ContractorTestDataFactory.createContractor(true);
-    Test.setMock(HttpCalloutMock.class, new MockHttpResponseGenerator());
+    MockHttpResponseGenerator mockGen = new MockHttpResponseGenerator();
+    Test.setMock(HttpCalloutMock.class, mockGen);
 
     Test.startTest();
     DocuSignIntegrationService.sendEnvelopeFromFlow(new List<Id>{ con.Id });
@@ -52,6 +56,53 @@ private class DocuSignIntegrationServiceTest {
       0,
       [SELECT COUNT() FROM Error_Log__c],
       'No errors should be logged on success'
+    );
+    System.assertNotEquals(
+      null,
+      mockGen.lastEnvelopeBody,
+      'Envelope request body should be captured'
+    );
+    System.assert(
+      mockGen.lastEnvelopeBody.contains('"jane.doe@example.com"'),
+      'Envelope should target contractor Contact_Email__c'
+    );
+    System.assert(
+      mockGen.lastEnvelopeBody.contains('"Jane Doe"'),
+      'Envelope should address contractor Contact_Name__c'
+    );
+    System.assert(
+      mockGen.lastEnvelopeBody.contains('"sign below"'),
+      'Envelope should use matching sign below anchor'
+    );
+  }
+
+  @isTest
+  static void testGenerateAndSendEnvelopeFallbackToCreator() {
+    Contractor__c con = ContractorTestDataFactory.createContractor(false);
+    con.Contact_Email__c = null;
+    con.Contact_Name__c = null;
+    insert con;
+
+    MockHttpResponseGenerator mockGen = new MockHttpResponseGenerator();
+    Test.setMock(HttpCalloutMock.class, mockGen);
+
+    Test.startTest();
+    DocuSignIntegrationService.sendEnvelopeFromFlow(new List<Id>{ con.Id });
+    Test.stopTest();
+
+    System.assertEquals(
+      0,
+      [SELECT COUNT() FROM Error_Log__c],
+      'Fallback to creator email should succeed without error'
+    );
+    System.assertNotEquals(
+      null,
+      mockGen.lastEnvelopeBody,
+      'Envelope request body should be captured on fallback'
+    );
+    System.assert(
+      mockGen.lastEnvelopeBody.contains(UserInfo.getUserEmail()),
+      'Envelope should fall back to creator email'
     );
   }
 

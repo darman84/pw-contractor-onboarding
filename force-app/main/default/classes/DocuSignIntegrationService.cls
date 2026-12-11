@@ -39,23 +39,34 @@ public with sharing class DocuSignIntegrationService {
       // Generate JWT Token using Salesforce Auth.JWT
       String accessToken = getAccessToken(config);
 
-      // Get Contractors, relying on the portal user who created it for their Email and Name
+      // Get Contractors, preferring applicant contact fields and falling back to creator fields
       List<Contractor__c> contractors = [
-        SELECT Id, Name, CreatedBy.Email, CreatedBy.Name, CreatedBy.CompanyName
+        SELECT
+          Id,
+          Name,
+          Business_Name__c,
+          Contact_Name__c,
+          Contact_Email__c,
+          CreatedBy.Email,
+          CreatedBy.Name,
+          CreatedBy.CompanyName
         FROM Contractor__c
         WHERE Id IN :contractorIds
       ];
 
       // Send an Envelope for each contractor
       for (Contractor__c con : contractors) {
-        if (String.isNotBlank(con.CreatedBy.Email)) {
+        String recipientEmail = String.isNotBlank(con.Contact_Email__c)
+          ? con.Contact_Email__c
+          : con.CreatedBy.Email;
+        if (String.isNotBlank(recipientEmail)) {
           sendEnvelope(config, accessToken, con);
         } else {
           ErrorLoggingUtility.logError(
             'DocuSignIntegrationService',
             'generateAndSendEnvelopes',
             new CalloutException(
-              'Contractor ' + con.Id + ' has no creator email.'
+              'Contractor ' + con.Id + ' has no contact or creator email.'
             )
           );
         }
@@ -172,15 +183,25 @@ public with sharing class DocuSignIntegrationService {
     String accessToken,
     Contractor__c contractor
   ) {
-    String company = String.isNotBlank(contractor.CreatedBy.CompanyName)
-      ? contractor.CreatedBy.CompanyName
-      : contractor.CreatedBy.Name;
+    String company = String.isNotBlank(contractor.Business_Name__c)
+      ? contractor.Business_Name__c
+      : (String.isNotBlank(contractor.CreatedBy.CompanyName)
+          ? contractor.CreatedBy.CompanyName
+          : contractor.CreatedBy.Name);
+    String recipientEmail = String.isNotBlank(contractor.Contact_Email__c)
+      ? contractor.Contact_Email__c
+      : contractor.CreatedBy.Email;
+    String recipientName = String.isNotBlank(contractor.Contact_Name__c)
+      ? contractor.Contact_Name__c
+      : (String.isNotBlank(contractor.Business_Name__c)
+          ? contractor.Business_Name__c
+          : contractor.CreatedBy.Name);
 
     // Build a dynamic HTML standard agreement Document
     String documentContent =
       '<h1>Standard City Infrastructure Service Agreement</h1>' +
       '<p>This agreement is entered into between the City and <b>' +
-      company +
+      company.escapeHtml4() +
       '</b> (Contractor ID: ' +
       contractor.Name +
       ').</p>' +
@@ -189,46 +210,37 @@ public with sharing class DocuSignIntegrationService {
 
     String base64Doc = EncodingUtil.base64Encode(Blob.valueOf(documentContent));
 
-    // Construct DocuSign Envelope JSON Payload
-    String jsonPayload =
-      '{' +
-      '  "emailSubject": "Please sign your Contractor Service Agreement",' +
-      '  "documents": [' +
-      '    {' +
-      '      "documentBase64": "' +
-      base64Doc +
-      '",' +
-      '      "name": "Service Agreement",' +
-      '      "fileExtension": "html",' +
-      '      "documentId": "1"' +
-      '    }' +
-      '  ],' +
-      '  "recipients": {' +
-      '    "signers": [' +
-      '      {' +
-      '        "email": "' +
-      contractor.CreatedBy.Email +
-      '",' +
-      '        "name": "' +
-      contractor.CreatedBy.Name +
-      '",' +
-      '        "recipientId": "1",' +
-      '        "routingOrder": "1",' +
-      '        "tabs": {' +
-      '          "signHereTabs": [' +
-      '            {' +
-      '              "anchorString": "sign below:",' +
-      '              "anchorYOffset": "20",' +
-      '              "anchorUnits": "pixels",' +
-      '              "anchorXOffset": "0"' +
-      '            }' +
-      '          ]' +
-      '        }' +
-      '      }' +
-      '    ]' +
-      '  },' +
-      '  "status": "sent"' +
-      '}';
+    // Construct DocuSign Envelope JSON Payload safely via structured Maps
+    Map<String, Object> signHereTab = new Map<String, Object>{
+      'anchorString' => 'sign below',
+      'anchorYOffset' => '20',
+      'anchorUnits' => 'pixels',
+      'anchorXOffset' => '0'
+    };
+    Map<String, Object> signer = new Map<String, Object>{
+      'email' => recipientEmail,
+      'name' => recipientName,
+      'recipientId' => '1',
+      'routingOrder' => '1',
+      'tabs' => new Map<String, Object>{
+        'signHereTabs' => new List<Object>{ signHereTab }
+      }
+    };
+    Map<String, Object> document = new Map<String, Object>{
+      'documentBase64' => base64Doc,
+      'name' => 'Service Agreement',
+      'fileExtension' => 'html',
+      'documentId' => '1'
+    };
+    Map<String, Object> payload = new Map<String, Object>{
+      'emailSubject' => 'Please sign your Contractor Service Agreement',
+      'documents' => new List<Object>{ document },
+      'recipients' => new Map<String, Object>{
+        'signers' => new List<Object>{ signer }
+      },
+      'status' => 'sent'
+    };
+    String jsonPayload = JSON.serialize(payload);
 
     // Assuming Demo Environment for now as this is a Sandbox implementation
     String endpoint =
