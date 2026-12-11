@@ -16,20 +16,20 @@
         </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
-            <name>Approveddd</name>
+            <name>Public_Works_Approved</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference
-        >Risk_Management_Review.Outputs.Decision</leftValueReference>
+        >Public_Works_Review.Outputs.Decision</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>&quot;Approve&quot;</stringValue>
+                    <stringValue>Approve</stringValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>Status_update_stage</targetReference>
             </connector>
-            <label>Approveddd</label>
+            <label>Public Works Approved</label>
         </rules>
     </decisions>
     <decisions>
@@ -49,7 +49,7 @@
         >Risk_Management_Review.Outputs.Decision</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>&quot;Approve&quot;</stringValue>
+                    <stringValue>Approve</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -131,7 +131,7 @@
             <inputParameters>
                 <name>FinalStatus</name>
                 <value>
-                    <stringValue>&quot;Rejected&quot;</stringValue>
+                    <stringValue>Rejected</stringValue>
                 </value>
             </inputParameters>
             <inputParameters>
@@ -216,7 +216,7 @@
             <inputParameters>
                 <name>FinalStatus</name>
                 <value>
-                    <stringValue>&quot;Approved&quot;</stringValue>
+                    <stringValue>Approved</stringValue>
                 </value>
             </inputParameters>
             <inputParameters>
